@@ -404,15 +404,15 @@
                 <div class="alert alert-info">
                     <strong>Propósito:</strong> Esta encuesta tiene como objetivo conocer la frecuencia de uso de asistentes de inteligencia artificial generativa y el tipo de información que los estudiantes comparten con estas herramientas.<br><br>
                     <strong>Duración estimada:</strong> 4 a 6 minutos.<br><br>
-                    <strong>Privacidad y Confidencialidad:</strong> No se recopilan nombres ni números de cédula. Se solicita su correo electrónico únicamente para validar la participación en la prueba y evitar respuestas duplicadas. Los datos serán tratados de forma confidencial y utilizados exclusivamente con fines académicos.<br><br>
+                    <strong>Privacidad y Confidencialidad:</strong> No se recopilan nombres ni números de cédula. Se solicita su correo institucional (@unach.edu.ec) únicamente para validar la participación y evitar respuestas duplicadas. Los datos serán tratados de forma confidencial y utilizados exclusivamente con fines académicos.<br><br>
                     <strong>Contacto:</strong> En caso de tener preguntas o inquietudes sobre este estudio, puede comunicarse al correo <a href="mailto:diego.patino@unach.edu.ec" class="contact-link">diego.patino@unach.edu.ec</a>.<br><br>
                     <strong>Consentimiento:</strong> Al ingresar su correo y continuar, usted declara haber leído la información anterior y acepta participar voluntariamente en este estudio.
                 </div>
 
                 <div class="form-group">
-                    <label for="respondent-email" class="question-text">Correo electrónico institucional o personal (obligatorio para realizar la prueba):</label>
-                    <input type="email" id="respondent-email" placeholder="ejemplo@unach.edu.ec" required>
-                    <span id="email-error" class="question-type" style="color: var(--danger); margin-top: 0.4rem; display: none;">Por favor, ingrese un correo electrónico válido.</span>
+                    <label for="respondent-email" class="question-text">Correo electrónico institucional (obligatorio, dominio @unach.edu.ec):</label>
+                    <input type="email" id="respondent-email" placeholder="nombre.apellido@unach.edu.ec" required>
+                    <span id="email-error" class="question-type" style="color: var(--danger); margin-top: 0.4rem; display: none;"></span>
                 </div>
 
                 <div class="form-group">
@@ -584,13 +584,16 @@
 
         const MENSAJES_ERROR = {
             correo_invalido: 'El correo ingresado no es válido.',
-            dominio_no_permitido: 'Utilice su correo institucional para participar.',
+            dominio_no_permitido: 'Solo se admiten correos institucionales @unach.edu.ec.',
             no_elegible: 'La encuesta está dirigida únicamente a estudiantes del paralelo C de Ciencia de Datos e IA.',
             datos_incompletos: 'Revise las preguntas',
             duplicado: 'Este correo ya registró una respuesta. Gracias por su participación.',
             encuesta_cerrada: 'La encuesta se encuentra cerrada. Gracias por su interés.',
             servidor_ocupado: 'El servidor está ocupado. Intente nuevamente en unos segundos.'
         };
+        // Dominios de correo aceptados (debe coincidir con la propiedad DOMINIOS_PERMITIDOS del backend)
+        const DOMINIOS_PERMITIDOS = ['unach.edu.ec'];
+
         const MENSAJE_GENERICO = 'No fue posible registrar su respuesta. Intente nuevamente.';
         const NUMERO_PREGUNTA = { f2: 2, p1: 3, p2: 4, p3: 5, p4: 6, p7: 7, p8: 8, p9: 9, c1: 10 };
 
@@ -612,26 +615,38 @@
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
         }
 
+        function isAllowedDomain(email) {
+            const dominio = email.trim().toLowerCase().split('@')[1] || '';
+            return DOMINIOS_PERMITIDOS.includes(dominio);
+        }
+
+        function validarCorreo(email) {
+            if (!isValidEmail(email)) return 'Ingrese un correo electrónico válido.';
+            if (!isAllowedDomain(email)) return MENSAJES_ERROR.dominio_no_permitido;
+            return '';
+        }
+
         function updateStartButtonState() {
             const emailVal = emailInput.value.trim();
-            const valid = isValidEmail(emailVal);
-            
-            if (emailVal.length > 0 && !valid) {
+            const error = validarCorreo(emailVal);
+
+            if (emailVal.length > 0 && error) {
+                emailError.textContent = error;
                 emailError.style.display = 'block';
             } else {
                 emailError.style.display = 'none';
             }
 
-            btnStart.disabled = !(valid && consentCheck.checked);
+            btnStart.disabled = !(!error && consentCheck.checked);
         }
 
         emailInput.addEventListener('input', updateStartButtonState);
         consentCheck.addEventListener('change', updateStartButtonState);
 
         btnStart.addEventListener('click', () => {
-            if (!isValidEmail(emailInput.value) || !consentCheck.checked) return;
+            if (validarCorreo(emailInput.value) || !consentCheck.checked) return;
             
-            hiddenEmail.value = emailInput.value.trim();
+            hiddenEmail.value = emailInput.value.trim().toLowerCase();
             introSection.classList.add('hidden');
             surveyForm.classList.remove('hidden');
             filterSection.classList.remove('hidden');

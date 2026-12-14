@@ -538,6 +538,7 @@
 
                 <!-- BOTÓN ENVIAR -->
                 <div id="submit-section" class="hidden" style="margin-top: 2rem; text-align: center;">
+                    <div id="submit-error" class="alert alert-danger hidden" style="text-align: left;" role="alert"></div>
                     <button type="submit">Enviar Respuestas</button>
                 </div>
 
@@ -572,6 +573,23 @@
     </footer>
 
     <script>
+        // =========================================
+        // CONFIGURACIÓN
+        // =========================================
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyxbPpvagXcgag1KqID7j6FguLJXe54ia14LcdsrA98VXoRS-Am2r8fG4bs7sQ6xZZk/exec';
+
+        const MENSAJES_ERROR = {
+            correo_invalido: 'El correo ingresado no es válido.',
+            dominio_no_permitido: 'Utilice su correo institucional para participar.',
+            no_elegible: 'La encuesta está dirigida únicamente a estudiantes del paralelo C de Ciencia de Datos e IA.',
+            datos_incompletos: 'Revise las preguntas',
+            duplicado: 'Este correo ya registró una respuesta. Gracias por su participación.',
+            encuesta_cerrada: 'La encuesta se encuentra cerrada. Gracias por su interés.',
+            servidor_ocupado: 'El servidor está ocupado. Intente nuevamente en unos segundos.'
+        };
+        const MENSAJE_GENERICO = 'No fue posible registrar su respuesta. Intente nuevamente.';
+        const NUMERO_PREGUNTA = { f2: 2, p1: 3, p2: 4, p3: 5, p4: 6, p7: 7, p8: 8, p9: 9, c1: 10 };
+
         // =========================================
         // LÓGICA DEL CUESTIONARIO
         // =========================================
@@ -676,13 +694,86 @@
             });
         });
 
-        // 3. Envío del formulario
-        surveyForm.addEventListener('submit', (e) => {
+        // 2.1 Pregunta 6: la opción "Ninguno" es excluyente
+        const datosChecks = document.querySelectorAll('input[name="p4"]');
+        datosChecks.forEach(chk => {
+            chk.addEventListener('change', () => {
+                if (!chk.checked) return;
+                datosChecks.forEach(otro => {
+                    const desmarcar = chk.value === 'ninguno' ? otro !== chk : otro.value === 'ninguno';
+                    if (desmarcar) otro.checked = false;
+                });
+            });
+        });
+
+        // 3. Envío del formulario a la API
+        const submitError = document.getElementById('submit-error');
+        const submitButton = submitSection.querySelector('button');
+
+        function mostrarError(mensaje) {
+            submitError.textContent = mensaje;
+            submitError.classList.remove('hidden');
+            submitError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function mensajeDeError(r) {
+            if (r.error === 'datos_incompletos' && Array.isArray(r.campos)) {
+                const preguntas = r.campos.map(c => NUMERO_PREGUNTA[c]).filter(Boolean).join(', ');
+                return `${MENSAJES_ERROR.datos_incompletos}: ${preguntas}.`;
+            }
+            return MENSAJES_ERROR[r.error] || MENSAJE_GENERICO;
+        }
+
+        surveyForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            document.getElementById('registered-email').textContent = hiddenEmail.value;
-            submitSection.classList.add('hidden');
-            document.getElementById('success-message').classList.remove('hidden');
-            document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
+            submitError.classList.add('hidden');
+
+            const fd = new FormData(surveyForm);
+            const datos = fd.getAll('p4');
+
+            if (fd.get('f2') === 'si' && datos.length === 0) {
+                mostrarError('Seleccione al menos una opción en la pregunta 6, o «Ninguno».');
+                return;
+            }
+
+            const payload = {
+                correo: hiddenEmail.value,
+                f1: fd.get('f1'),
+                f2: fd.get('f2'),
+                p1: fd.get('p1'),
+                p2: fd.get('p2'),
+                p3: fd.get('p3'),
+                datos: datos,
+                p7: fd.get('p7'),
+                p8: fd.get('p8'),
+                p9: fd.get('p9'),
+                c1: fd.get('c1')
+            };
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Enviando…';
+
+            try {
+                // text/plain evita la solicitud preflight CORS, que Apps Script no atiende
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const r = await res.json();
+                if (!r.ok) throw new Error(mensajeDeError(r));
+
+                document.getElementById('registered-email').textContent = hiddenEmail.value;
+                submitSection.classList.add('hidden');
+                document.getElementById('success-message').classList.remove('hidden');
+                document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                mostrarError(err instanceof TypeError
+                    ? 'No hay conexión con el servidor. Verifique su conexión a internet e intente nuevamente.'
+                    : err.message);
+                submitButton.disabled = false;
+                submitButton.textContent = 'Enviar Respuestas';
+            }
         });
     </script>
 </body>

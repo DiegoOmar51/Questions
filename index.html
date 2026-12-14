@@ -146,46 +146,6 @@
         }
 
         /* =========================================
-           FICHA TÉCNICA
-           ========================================= */
-        .ficha-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-        }
-
-        .card {
-            border: 1px solid var(--border);
-            padding: 1.5rem;
-            background: var(--bg-light);
-        }
-
-        .card h4 {
-            color: var(--primary);
-            margin-bottom: 0.75rem;
-            font-size: 1rem;
-            font-family: 'Arial', sans-serif;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border-left: 3px solid var(--accent);
-            padding-left: 0.75rem;
-        }
-
-        .card p, .card ul { 
-            font-size: 0.95rem; 
-            color: var(--text-main);
-        }
-        
-        .card ul { 
-            padding-left: 1.5rem; 
-            margin-top: 0.5rem;
-        }
-
-        .card li {
-            margin-bottom: 0.25rem;
-        }
-
-        /* =========================================
            FORMULARIO ACADÉMICO
            ========================================= */
         .form-group { 
@@ -347,51 +307,14 @@
 
     <nav>
         <ul>
-            <li><a href="#ficha">Ficha de Investigación</a></li>
             <li><a href="#cuestionario">Cuestionario</a></li>
             <li><a href="#equipo">Integrantes y Contacto</a></li>
         </ul>
     </nav>
 
     <main>
-        <!-- SECCIÓN 1: FICHA TÉCNICA -->
-        <section id="ficha">
-            <h2>Ficha de Investigación</h2>
-            <div class="ficha-grid">
-                <div class="card">
-                    <h4>1. Pregunta de Investigación y Variables</h4>
-                    <p><strong>Pregunta:</strong> ¿Qué porcentaje de estudiantes de primer semestre de Ciencia de Datos e IA del paralelo C de la UNACH, periodo 2026-2S, comparte datos personales o académicos con asistentes de inteligencia artificial generativa como ChatGPT, Gemini o Copilot?</p>
-                    <ul>
-                        <li><strong>Variable independiente:</strong> Uso de asistentes de IA generativa (días de uso por semana, de 0 a 7).</li>
-                        <li><strong>Variable dependiente:</strong> Exposición de datos personales y académicos (tipos de datos compartidos).</li>
-                    </ul>
-                </div>
-                <div class="card">
-                    <h4>2. Diseño y Momento de Medición</h4>
-                    <p><strong>Diseño:</strong> No experimental, transversal, descriptivo-correlacional.</p>
-                    <p><strong>Justificación:</strong> No se manipula ninguna variable; solo se mide el comportamiento tal como ocurre. Se mide una sola vez, porque se busca conocer la situación actual, no su cambio en el tiempo.</p>
-                </div>
-                <div class="card">
-                    <h4>3. Población, Muestra y Tipo de Selección</h4>
-                    <p><strong>Población:</strong> Estudiantes de primer semestre de Ciencia de Datos e IA de la UNACH, periodo 2026-2S.</p>
-                    <p><strong>Muestra:</strong> Estudiantes del paralelo C.</p>
-                    <p><strong>Tipo de selección:</strong> Muestreo no probabilístico por conveniencia, porque es el grupo al que se tiene acceso directo. Los resultados aplican solo al paralelo C.</p>
-                </div>
-                <div class="card">
-                    <h4>4. Técnica, Instrumento e Ítems</h4>
-                    <p><strong>Técnica:</strong> Encuesta.</p>
-                    <p><strong>Instrumento:</strong> Cuestionario estructurado y confidencial.</p>
-                    <p><strong>Ítems principales:</strong> Frecuencia de uso de IA, tipos de datos compartidos, lectura de políticas de privacidad y conocimiento sobre el uso de datos para entrenamiento de modelos.</p>
-                </div>
-                <div class="card">
-                    <h4>5. Calidad y Ética</h4>
-                    <p><strong>Calidad:</strong> Prueba piloto con 3 o 4 estudiantes de otro paralelo, para verificar que las preguntas sean claras y medir el tiempo de respuesta.</p>
-                    <p><strong>Ética:</strong> Consentimiento informado y registro de correo electrónico al inicio para validación de participación única; los datos se tratan bajo estricta confidencialidad académica sin recoger nombres ni números de cédula.</p>
-                </div>
-            </div>
-        </section>
 
-        <!-- SECCIÓN 2: CUESTIONARIO -->
+        <!-- SECCIÓN 1: CUESTIONARIO -->
         <section id="cuestionario">
             <h2>Cuestionario</h2>
             
@@ -549,7 +472,7 @@
             </form>
         </section>
 
-        <!-- SECCIÓN 3: EQUIPO Y CONTACTO -->
+        <!-- SECCIÓN 2: EQUIPO Y CONTACTO -->
         <section id="equipo">
             <h2>Integrantes del Grupo 1 y Contacto</h2>
             <div class="team-list">
@@ -777,4 +700,4 @@
         });
     </script>
 </body>
-</html>
+</html>```
